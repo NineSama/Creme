@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://j2ttlvfe6a06"]
+
+[ext_resource type="PackedScene" uid="uid://boaosso1wkgc1" path="res://scenes/player.tscn" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://b5fm4llb13k8s" path="res://scripts/player.gd" id="2_0xm2m"]
+[ext_resource type="PackedScene" uid="uid://woic66eesqmr" path="res://scenes/projectile.tscn" id="3_1bvp3"]
+[ext_resource type="Script" uid="uid://h25dph7vnwfn" path="res://scripts/Ability.gd" id="4_lquwl"]
+[ext_resource type="PackedScene" uid="uid://c2bmmvtx01pee" path="res://scenes/red.tscn" id="5_lquwl"]
+
+[sub_resource type="GDScript" id="GDScript_lquwl"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_7dm0k"]
+size = Vector2(50, 50)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ig7tw"]
+size = Vector3(50, 0.1, 50)
+
+[sub_resource type="Resource" id="Resource_7mycd"]
+script = ExtResource("4_lquwl")
+name = "bolt"
+damage = 10
+cost = 20
+cooldown = 5.0
+speed = 25.0
+max_range = 20
+projectile_scene = ExtResource("3_1bvp3")
+metadata/_custom_type_script = "uid://h25dph7vnwfn"
+
+[node name="Main" type="Node3D" unique_id=1720707976]
+script = SubResource("GDScript_lquwl")
+
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=679298814]
+mesh = SubResource("PlaneMesh_7dm0k")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Floor" unique_id=880212901]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor/StaticBody3D" unique_id=1670900007]
+shape = SubResource("BoxShape3D_ig7tw")
+
+[node name="Player" parent="." unique_id=2132452171 instance=ExtResource("1_ig7tw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("2_0xm2m")
+bolt = SubResource("Resource_7mycd")
+
+[node name="Camera3D" type="Camera3D" parent="Player" unique_id=1871477313]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 9, 9)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1554781043]
+transform = Transform3D(0.70710677, -0.49999994, -0.49999994, 0, -0.7071067, 0.7071067, -0.70710677, -0.49999994, -0.49999994, -10, 10, -10)
+shadow_enabled = true
+shadow_opacity = 0.51
+
+[node name="Red" parent="." unique_id=912011573 instance=ExtResource("5_lquwl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -20.032299)
+collision_mask = 3
+
+[node name="Red2" parent="." unique_id=162756024 instance=ExtResource("5_lquwl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1, -20.032)
+collision_mask = 3
+
+[node name="Red3" parent="." unique_id=471571325 instance=ExtResource("5_lquwl")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 1, -15)
+collision_mask = 3

@@ -1,0 +1,15 @@
+# Godot 4+
+.godot/
+
+# Import files
+.import/
+
+# Exported builds
+export/
+
+# Mono / C#
+.mono/
+
+# OS files
+.DS_Store
+Thumbs.db

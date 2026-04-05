@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://woic66eesqmr"]
+
+[sub_resource type="GDScript" id="GDScript_akgne"]
+script/source = "extends Area3D
+
+var speed: float
+var direction: Vector3 = Vector3.ZERO
+var damage: int
+var max_range: int
+
+var start_pos: Vector3 = Vector3.ZERO
+var bolt: Ability
+
+func _physics_process(delta: float) -> void:
+	global_position += direction * speed * delta
+	
+	if global_position.distance_to(start_pos) > max_range:
+		queue_free()
+
+
+func _on_body_entered(body: Node3D) -> void:
+	if body.has_method(\"take_damage\"):
+		body.take_damage(damage)
+		queue_free()
+"
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_akgne"]
+radius = 0.3
+
+[sub_resource type="SphereMesh" id="SphereMesh_a85iw"]
+radius = 0.3
+height = 0.6
+
+[node name="Projectile" type="Area3D" unique_id=1477788718]
+collision_mask = 2
+script = SubResource("GDScript_akgne")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1976661618]
+shape = SubResource("SphereShape3D_akgne")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=565065756]
+mesh = SubResource("SphereMesh_a85iw")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

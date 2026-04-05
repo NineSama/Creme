@@ -1,0 +1,126 @@
+[gd_scene format=3 uid="uid://c2bmmvtx01pee"]
+
+[sub_resource type="GDScript" id="GDScript_gt016"]
+script/source = "extends CharacterBody3D
+
+enum State {
+	IDLE,
+	CHASE
+}
+
+var gravity: float = 9.8
+var current_state = State.IDLE
+var player: Node3D
+
+# --- Red Config ---
+@onready var healthbar = $Healthbar
+@onready var mesh: MeshInstance3D = $MeshInstance3D
+var color: Color = Color8(213, 116, 96)
+var max_hp: int = 100
+var current_hp: int = 100
+var attack_range: float = 2.0
+var move_speed: float = 7.0
+var can_attack: bool = true
+var attack_damage: int = 10
+
+# --- Methods ---
+func _ready():
+	current_hp = 100
+	player = get_tree().get_first_node_in_group(\"player\")
+	if mesh.material_override == null:
+		mesh.material_override = StandardMaterial3D.new()
+	color = Color8(213, 116, 96)
+	mesh.material_override.albedo_color = color
+	healthbar.init_health(current_hp)
+
+func _physics_process(delta: float) -> void:
+	match current_state:
+		State.IDLE:
+			velocity = Vector3.ZERO
+		State.CHASE:
+			chase_player(delta)
+	move_and_slide()
+
+func chase_player(delta: float) -> void:
+	if not player:
+		return
+	
+	var direction = player.global_transform.origin - global_transform.origin
+	var distance = direction.length()
+	
+	if distance > attack_range:
+		direction = direction.normalized()
+		velocity = direction * move_speed
+	else:
+		velocity = Vector3.ZERO
+		attack_player()
+
+	# Gravity on start
+	if not is_on_floor():
+		velocity.y += gravity * delta
+
+func attack_player():
+	if not can_attack or not player:
+		return
+	if player.has_method(\"take_damage\"):
+		player.take_damage(attack_damage)
+		print(\"Enemy hits you for \", attack_damage, \" !\")
+		
+	can_attack = false
+	$Attack_CD.start()
+	await $Attack_CD.timeout
+	can_attack = true
+
+func take_damage(amount: int) -> void:
+	current_hp -= amount
+	hit_indicator()
+	healthbar.health = current_hp
+	print(\"Enemy has : \", current_hp, \" HP !\")
+	
+	if current_hp <= 0:
+		print(\"HAHA\")
+		queue_free()
+		
+func hit_indicator():
+	mesh.material_override.albedo_color = Color(0.67, 0.083, 0.0, 1.0)
+	await get_tree().create_timer(0.1).timeout
+	mesh.material_override.albedo_color = color
+
+func _on_aggro_range_area_3d_body_entered(body: Node3D) -> void:
+	if body.is_in_group(\"player\"):
+		current_state = State.CHASE
+		print(\"player found\")
+"
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gt016"]
+radius = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gt016"]
+resource_local_to_scene = true
+albedo_color = Color(0.8352941, 0.45490196, 0.3764706, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_gxcn4"]
+material = SubResource("StandardMaterial3D_gt016")
+radius = 0.8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_gt016"]
+radius = 15.0
+
+[node name="Red" type="CharacterBody3D" unique_id=912011573]
+collision_layer = 2
+script = SubResource("GDScript_gt016")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2060531411]
+shape = SubResource("CapsuleShape3D_gt016")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1156614100]
+mesh = SubResource("CapsuleMesh_gxcn4")
+
+[node name="Aggro_range(Area3D)" type="Area3D" parent="." unique_id=1712595368]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Aggro_range(Area3D)" unique_id=258155365]
+shape = SubResource("SphereShape3D_gt016")
+
+[node name="Attack_CD" type="Timer" parent="." unique_id=1111281743]
+
+[connection signal="body_entered" from="Aggro_range(Area3D)" to="." method="_on_aggro_range_area_3d_body_entered"]

@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://boaosso1wkgc1"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_sh265"]
+radius = 0.4
+height = 1.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sh265"]
+resource_local_to_scene = true
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_4flbx"]
+material = SubResource("StandardMaterial3D_sh265")
+radius = 0.4
+height = 1.2
+
+[node name="Player" type="CharacterBody3D" unique_id=1149656323 groups=["player"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=633052362]
+shape = SubResource("CapsuleShape3D_sh265")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=766264682]
+mesh = SubResource("CapsuleMesh_4flbx")
